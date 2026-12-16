@@ -10,51 +10,140 @@ st.set_page_config(
     layout="centered"
 )
 
+# ── ESTILOS SLB ───────────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+    /* Fondo general */
+    .stApp {
+        background-color: #F5F5F5;
+    }
+
+    /* Header top bar */
+    .slb-header {
+        background-color: #003B6F;
+        padding: 1.2em 2em;
+        border-radius: 10px;
+        margin-bottom: 1.5em;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .slb-header h1 {
+        color: white;
+        font-size: 22px;
+        margin: 0;
+    }
+    .slb-badge {
+        background-color: #0066CC;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    /* Botón principal */
+    .stButton>button {
+        background-color: #0066CC;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6em 2.5em;
+        font-size: 15px;
+        font-weight: bold;
+        transition: background-color 0.3s;
+        width: 100%;
+    }
+    .stButton>button:hover {
+        background-color: #003B6F;
+        color: white;
+    }
+
+    /* Input */
+    .stTextInput>div>div>input {
+        border: 2px solid #0066CC;
+        border-radius: 8px;
+        font-size: 15px;
+        padding: 0.5em;
+    }
+    .stTextInput>div>div>input:focus {
+        border-color: #003B6F;
+        box-shadow: 0 0 0 2px rgba(0,102,204,0.2);
+    }
+
+    /* Tarjeta de resultado */
+    .result-card {
+        background: white;
+        border-left: 6px solid #0066CC;
+        padding: 1em 1.5em;
+        margin: 0.5em 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        font-size: 15px;
+        color: #1A1A1A;
+    }
+
+    /* Footer */
+    .slb-footer {
+        background-color: #003B6F;
+        color: white;
+        padding: 0.8em;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 12px;
+        margin-top: 2em;
+    }
+
+    /* Login card */
+    .login-card {
+        background: white;
+        padding: 2.5em;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        margin: 3em auto;
+        max-width: 420px;
+        border-top: 6px solid #0066CC;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # --- PROTECCIÓN CON CONTRASEÑA ---
 def check_password():
     if st.session_state.get("authenticated"):
         return True
 
-    st.title("🔐 TCC175 Finder - GBS Colombia")
-    st.markdown("Ingresa la clave de acceso para continuar")
-    pwd = st.text_input("Contraseña:", type="password")
+    st.markdown("""
+    <div class='login-card'>
+        <div style='text-align:center; margin-bottom:1em;'>
+            <span style='font-size:40px;'>🔐</span>
+            <h2 style='color:#003B6F; margin:0;'>TCC175 Finder</h2>
+            <p style='color:#666; font-size:13px;'>SLB Global Business Services · Colombia</p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    if st.button("Entrar"):
+    pwd = st.text_input("Contraseña de acceso:", type="password", placeholder="Ingresa tu clave...")
+
+    if st.button("🔓 Entrar"):
         if pwd == "GBS2026":
             st.session_state["authenticated"] = True
             st.rerun()
         else:
-            st.error("❌ Contraseña incorrecta")
+            st.error("❌ Contraseña incorrecta. Intenta de nuevo.")
     return False
 
 if not check_password():
     st.stop()
 
-# ── Estilos ───────────────────────────────────────────────────────────────────
+# ── HEADER SLB ────────────────────────────────────────────────────────────────
 st.markdown("""
-<style>
-.stButton>button {
-    background-color: #0066CC;
-    color: white;
-    border-radius: 8px;
-    padding: 0.5em 2em;
-    font-size: 16px;
-}
-.result-card {
-    background: white;
-    border-left: 5px solid #0066CC;
-    padding: 1em;
-    margin: 0.5em 0;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-}
-</style>
+<div class='slb-header'>
+    <h1>📄 TCCC 175 Certificate Finder</h1>
+    <span class='slb-badge'>GBS Colombia</span>
+</div>
 """, unsafe_allow_html=True)
 
-# ── Encabezado ────────────────────────────────────────────────────────────────
-st.title("📄 TCCC 175 Certificate Finder")
-st.markdown("**Logistics Tool — SLB Global Business Services**")
-st.markdown("Ingresa un Part Number para encontrar su certificado TCCC 175.")
+st.markdown("Ingresa un **Part Number** para encontrar su certificado TCCC 175.")
 st.divider()
 
 # ── Carpeta de certificados ───────────────────────────────────────────────────
@@ -148,9 +237,9 @@ if search_btn:
                         key=f"dl_{idx}"
                     )
 
-# ── Footer ────────────────────────────────────────────────────────────────────
-st.divider()
-st.markdown(
-    "<center><small>TCCC 175 Finder — SLB Logistics · GBS Colombia · 2026</small></center>",
-    unsafe_allow_html=True
-)
+# ── FOOTER SLB ────────────────────────────────────────────────────────────────
+st.markdown("""
+<div class='slb-footer'>
+    📄 TCCC 175 Finder &nbsp;|&nbsp; SLB Logistics &nbsp;|&nbsp; GBS Colombia &nbsp;|&nbsp; 2026
+</div>
+""", unsafe_allow_html=True)
