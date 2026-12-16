@@ -2,7 +2,28 @@ import streamlit as st
 import os
 import base64
 from pdf_searcher import search_part_number_in_pdf
+import streamlit as st
 
+# --- PROTECCIÓN CON CONTRASEÑA ---
+def check_password():
+    if st.session_state.get("authenticated"):
+        return True
+    
+    st.title("🔐 TCC175 Finder - GBS Colombia")
+    st.markdown("Ingresa la clave de acceso para continuar")
+    pwd = st.text_input("Contraseña:", type="password")
+    
+    if st.button("Entrar"):
+        if pwd == "GBS2026":  # puedes cambiar esta clave
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("❌ Contraseña incorrecta")
+    return False
+
+if not check_password():
+    st.stop()
+    
 # ── Configuración de página ──────────────────────────────────────────────────
 st.set_page_config(
     page_title="TCCC 175 Certificate Finder",
