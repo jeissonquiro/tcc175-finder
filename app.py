@@ -2,19 +2,25 @@ import streamlit as st
 import os
 import base64
 from pdf_searcher import search_part_number_in_pdf
-import streamlit as st
+
+# ── DEBE SER LO PRIMERO SIEMPRE ──────────────────────────────────────────────
+st.set_page_config(
+    page_title="TCCC 175 Certificate Finder",
+    page_icon="📄",
+    layout="centered"
+)
 
 # --- PROTECCIÓN CON CONTRASEÑA ---
 def check_password():
     if st.session_state.get("authenticated"):
         return True
-    
+
     st.title("🔐 TCC175 Finder - GBS Colombia")
     st.markdown("Ingresa la clave de acceso para continuar")
     pwd = st.text_input("Contraseña:", type="password")
-    
+
     if st.button("Entrar"):
-        if pwd == "GBS2026":  # puedes cambiar esta clave
+        if pwd == "GBS2026":
             st.session_state["authenticated"] = True
             st.rerun()
         else:
@@ -23,35 +29,29 @@ def check_password():
 
 if not check_password():
     st.stop()
-    
-# ── Configuración de página ──────────────────────────────────────────────────
-st.set_page_config(
-    page_title="TCCC 175 Certificate Finder",
-    page_icon="📄",
-    layout="centered"
-)
 
+# ── Estilos ───────────────────────────────────────────────────────────────────
 st.markdown("""
-    <style>
-        .stButton>button {
-            background-color: #0066CC;
-            color: white;
-            border-radius: 8px;
-            padding: 0.5em 2em;
-            font-size: 16px;
-        }
-        .result-card {
-            background: white;
-            border-left: 5px solid #0066CC;
-            padding: 1em;
-            margin: 0.5em 0;
-            border-radius: 6px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-        }
-    </style>
+<style>
+.stButton>button {
+    background-color: #0066CC;
+    color: white;
+    border-radius: 8px;
+    padding: 0.5em 2em;
+    font-size: 16px;
+}
+.result-card {
+    background: white;
+    border-left: 5px solid #0066CC;
+    padding: 1em;
+    margin: 0.5em 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+</style>
 """, unsafe_allow_html=True)
 
-# ── Encabezado ───────────────────────────────────────────────────────────────
+# ── Encabezado ────────────────────────────────────────────────────────────────
 st.title("📄 TCCC 175 Certificate Finder")
 st.markdown("**Logistics Tool — SLB Global Business Services**")
 st.markdown("Ingresa un Part Number para encontrar su certificado TCCC 175.")
@@ -60,7 +60,7 @@ st.divider()
 # ── Carpeta de certificados ───────────────────────────────────────────────────
 CERT_FOLDER = os.path.join(os.path.dirname(__file__), "certificados")
 
-# ── Input ────────────────────────────────────────────────────────────────────
+# ── Input ─────────────────────────────────────────────────────────────────────
 part_number = st.text_input(
     "🔢 Part Number",
     placeholder="Ej: 1432",
@@ -69,12 +69,11 @@ part_number = st.text_input(
 
 search_btn = st.button("🔍 Buscar Certificado")
 
-# ── Búsqueda ─────────────────────────────────────────────────────────────────
+# ── Búsqueda ──────────────────────────────────────────────────────────────────
 if search_btn:
     if not part_number:
         st.warning("⚠️ Por favor ingresa un Part Number antes de buscar.")
     else:
-        # Listar PDFs en la carpeta local
         pdf_files = [
             f for f in os.listdir(CERT_FOLDER)
             if f.lower().endswith(".pdf")
@@ -85,7 +84,6 @@ if search_btn:
             st.stop()
 
         st.info(f"🔎 Buscando **{part_number}** en {len(pdf_files)} certificados...")
-
         found_files = []
         progress = st.progress(0, text="Analizando certificados...")
 
@@ -93,13 +91,11 @@ if search_btn:
             filepath = os.path.join(CERT_FOLDER, filename)
             with open(filepath, "rb") as f:
                 pdf_bytes = f.read()
-
             if search_part_number_in_pdf(pdf_bytes, part_number):
                 found_files.append({
-                    "name":  filename,
+                    "name": filename,
                     "bytes": pdf_bytes
                 })
-
             progress.progress(
                 (i + 1) / len(pdf_files),
                 text=f"Revisando {i+1} de {len(pdf_files)} certificados..."
@@ -108,7 +104,6 @@ if search_btn:
         progress.empty()
         st.divider()
 
-        # ── Resultados ────────────────────────────────────────────────────────
         if not found_files:
             st.error(f"❌ No se encontró certificado con Part Number **{part_number}**.")
             st.markdown("💡 Verifica que el número esté escrito correctamente.")
@@ -133,7 +128,6 @@ if search_btn:
                     f'width="100%" height="600px"></iframe>',
                     unsafe_allow_html=True
                 )
-
         else:
             st.warning(
                 f"⚠️ Se encontraron **{len(found_files)} certificados** "
@@ -154,8 +148,9 @@ if search_btn:
                         key=f"dl_{idx}"
                     )
 
-# ── Footer ───────────────────────────────────────────────────────────────────
+# ── Footer ────────────────────────────────────────────────────────────────────
 st.divider()
 st.markdown(
     "<center><small>TCCC 175 Finder — SLB Logistics · GBS Colombia · 2026</small></center>",
-    unsafe_allow_html=True)
+    unsafe_allow_html=True
+)
